@@ -1,0 +1,17 @@
+name: Feature request
+description: Describe a real team workflow and its missing behavior
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Team workflow
+      description: Who needs this, what they do today, and what is blocked?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and acceptance
+      description: Include permissions, failure cases and what would prove it works.
+    validations:
+      required: true

@@ -1,0 +1,53 @@
+{
+  "name": "agent-relay",
+  "license": "MIT",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.29.3",
+  "engines": { "node": ">=22.15.1" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/start.mjs",
+    "test:tooling": "node --test scripts/*.test.mjs",
+    "verify:api": "node scripts/verify-api-acceptance.mjs",
+    "verify:deployment": "node scripts/verify-deployment.mjs",
+    "verify:real-runtime": "node scripts/verify-real-runtime.mjs",
+    "verify:real-mcp": "node scripts/verify-real-mcp.mjs",
+    "backup": "node scripts/backup-state.mjs",
+    "restore": "node scripts/restore-state.mjs",
+    "test": "pnpm -r test",
+    "dev:web": "pnpm --filter @agent-relay/web dev",
+    "dev:server": "pnpm --filter @agent-relay/server dev",
+    "build": "pnpm --filter @agent-relay/web build",
+    "build:server": "node scripts/build-server.mjs",
+    "typecheck": "pnpm -r typecheck",
+    "verify:capabilities": "node --import tsx scripts/verify-capability-injection.mjs",
+    "verify:mcp": "node --import tsx scripts/verify-mcp-discovery.mjs",
+    "verify:mcp-tool-call": "node --import tsx scripts/verify-mcp-tool-call.mjs",
+    "verify:memory": "node --import tsx scripts/verify-memory-review.mjs",
+    "verify:memory-injection": "node --import tsx scripts/verify-memory-injection.mjs",
+    "verify:ui": "node scripts/verify-ui-acceptance.mjs",
+    "verify:conversation": "node scripts/verify-shared-conversation.mjs",
+    "verify:conversation-layout": "node scripts/verify-conversation-layout.mjs",
+    "verify:shared-memory": "node scripts/verify-shared-memory.mjs",
+    "verify:multipage": "node scripts/verify-multipage.mjs",
+    "verify:clean-install": "node scripts/verify-clean-install.mjs",
+    "verify:publication": "node scripts/prepare-github.mjs --check",
+    "verify:privacy": "node scripts/check-public-privacy.mjs",
+    "prepare:github": "node scripts/prepare-github.mjs",
+    "verify:real-conversation": "node scripts/verify-real-conversation.mjs",
+    "verify:real-ui-conversation": "node scripts/verify-real-ui-conversation.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/server-filesystem": "2.4.2",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.8.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a reproducible problem using synthetic data
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Version, OS, Node/pnpm, native or container, demo or normal mode
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Steps, expected and actual behavior. Do not include credentials or private state.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Logs, screenshots, test commands and whether runtime output was simulated

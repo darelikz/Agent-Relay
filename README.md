@@ -1,0 +1,94 @@
+# Agent Relay
+
+[简体中文](README.zh-CN.md) · [Quick Start](docs/QUICKSTART.md) · [Usage Guide (Chinese)](docs/DEMO.md) · [Evidence](docs/EVIDENCE.md) · [Roadmap](docs/ROADMAP.md) · [Blog (Chinese)](https://blog.csdn.net/dare_kz/article/details/172501320)
+
+A shared Agent conversation for teams: teammates see the same messages and streamed replies, send according to their roles, and share one FIFO request queue with continuous context.
+
+**Experimental Alpha source, not production-ready.** Single-host, trusted-team use only. The UI is Chinese; installation and contributor documentation are available in English.
+
+![Two independently logged-in teammates sharing one real Agent conversation](docs/media/shared-chat.png)
+
+## Watch The Workflow
+
+**Collaborative work, about72 seconds:** independent accounts, shared messages, FIFO and continuous context.
+
+[![Play collaborative work video](docs/media/collaboration-preview.png)](docs/media/collaboration.zh-CN.mp4)
+
+**Team memory, about99 seconds:** Member draft, admin review and real-model recall in a fresh Topic.
+
+[![Play team memory video](docs/media/team-memory-preview.png)](docs/media/team-memory.zh-CN.mp4)
+
+Both videos have Chinese captions/narration, slower actions and independent two-browser views. Click a preview to open/download the MP4; a GitHub README does not reliably support arbitrary inline HTML video players. [Media provenance](docs/media/README.md) · [Published blog (Chinese)](https://blog.csdn.net/dare_kz/article/details/172501320) · [Article source](docs/blog/agent-relay-csdn.md)
+
+> **Host execution boundary:** Normal mode executes agent CLIs and approved stdio MCP servers on the server host. There is no sandbox. Use trusted teams on a private network; do not expose this instance to untrusted users.
+
+## Start Using Agent Relay
+
+Requires Node.js >=22.15.1 and pnpm 10.29.3. From the project directory:
+
+```bash
+cp .env.example .env
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+`.env.sample` is an identical alias. `pnpm dev/start` load root`.env`, with shell values taking precedence. App ports/origins/data paths belong here; model API keys and provider URLs belong to your chosen CLI, not an unimplemented unified API client. See [configuration](docs/CONFIGURATION.md).
+
+Open http://localhost:5173, register your own account, create a Workspace, then create an Agent and Project to start a Topic. There are no default accounts or preloaded tasks. See [Quick Start](docs/QUICKSTART.md) for the complete account-first workflow. Real Runs require one installed and authenticated CLI on the API host: Codex, OpenCode, Claude Code or CodeBuddy. Set the Agent model to `default` to use the CLI default.
+
+Members do not need to request or accept control before sending. Each Run is a separate CLI execution with bounded shared history, not a migrated native CLI session. Historical Handoff/Run interfaces remain compatible. Simulated Demo and login bypass are removed; data is preserved and test fixtures are isolated.
+
+Container configuration is provided, but **container startup and volume persistence have not yet been verified** in this environment:
+
+```bash
+docker compose up --build agent-relay
+# Normal mode: http://localhost:3011; no host CLI credentials mounted
+```
+
+## What Is Verified
+
+| Area | Current state |
+| --- | --- |
+| Registration, sessions, tenancy, four roles | Local unit/API/UI acceptance passed |
+| Run completion, artifact, stop and restart recovery | Local isolated fake-runtime acceptance passed |
+| Handoff, cancellation, competition checks | Local API and two-user UI acceptance passed |
+| Shared chat, per-author FIFO, context, cancellation/stop | Isolated two-browser acceptance passed; real OpenCode two-turn shared conversation passed |
+| MCP discovery, request, admin approval, execution | stdio only; fake E2E and real filesystem MCP passed |
+| Team memory | Search/filter, manual review, reply-to-draft and real OpenCode recall in a fresh Topic passed; no automatic publication or semantic search |
+| Invitations, Agent editing and audit | Local acceptance passed |
+| Six built-in Agent templates | Editable creation presets; real runtime execution |
+| Real runtimes | OpenCode real two-visible-browser chat and memory recall passed; latest Codex shared-chat body timed out; Claude authentication failed; CodeBuddy not verified live |
+| Deployment | Native static Web/API and backup recovery passed; Docker/TLS/remote CI pending |
+| Topic completion/archive, discussion, notifications, costs | Not implemented |
+| Plugin execution, replay, sandbox, multi-instance storage | Not implemented; new Plugin registration/binding disabled, old records preserved |
+
+These are local verification results, not a production-readiness claim. Isolated core acceptance suites preserve reports and screenshots. See [EVIDENCE.md](docs/EVIDENCE.md) for dates, commands, environments and missing evidence.
+
+## Develop
+
+React + Vite + TypeScript in `apps/web`; Node's built-in HTTP server in `apps/server`; shared contracts in `packages/core`; CLI adapters in `adapters`. Single-process JSON storage and application FIFO, no external database/queue or local bridge service.
+
+```bash
+pnpm test
+pnpm test:tooling
+pnpm typecheck
+pnpm build
+pnpm build:server
+pnpm exec playwright install chromium
+pnpm verify:api
+pnpm verify:ui
+pnpm verify:conversation
+pnpm verify:conversation-layout
+pnpm verify:shared-memory
+pnpm verify:multipage
+pnpm verify:deployment
+pnpm verify:publication
+```
+
+Real CLI/MCP verification is separate and may incur model/network costs. It is never silently substituted into the normal acceptance suites. See [CONTRIBUTING.md](CONTRIBUTING.md), [deployment](docs/DEPLOYMENT.md) and [security boundaries](docs/SECURITY.md).
+
+See [TESTING.md](TESTING.md) for isolated and clean-install checks. [Publication preparation](docs/PUBLICATION.md) creates a local source package without private state/raw logs or historical internal/vendor documents. No remote repository or release has been configured yet; Docker, remote CI and independent review remain release gates.
+
+## License
+
+[MIT](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md); installed dependencies keep their own licenses, historical vendored documentation is excluded from the public source package.

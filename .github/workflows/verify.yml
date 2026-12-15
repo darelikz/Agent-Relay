@@ -1,0 +1,43 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.29.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
+      - run: pnpm test:tooling
+      - run: pnpm audit --registry=https://registry.npmjs.org
+      - run: pnpm verify:publication
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm build:server
+      - run: pnpm verify:capabilities
+      - run: pnpm verify:mcp
+      - run: pnpm verify:mcp-tool-call
+      - run: pnpm verify:memory
+      - run: pnpm verify:memory-injection
+      - run: pnpm verify:api
+      - run: pnpm verify:deployment
+      - run: AGENT_RELAY_VERIFY_BUNDLE=1 pnpm verify:deployment
+      - run: pnpm verify:ui
+      - run: pnpm verify:conversation
+      - run: pnpm verify:conversation-layout
+      - run: pnpm verify:shared-memory
+      - run: pnpm verify:multipage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-evidence
+          path: .acceptances
+          include-hidden-files: true

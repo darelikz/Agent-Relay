@@ -1,0 +1,21 @@
+name: Runtime adapter
+description: Propose or diagnose a CLI integration
+body:
+  - type: input
+    id: runtime
+    attributes:
+      label: CLI name and version
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Streaming and lifecycle contract
+      description: Official docs, command, output format, completion, stop, authentication and tool permissions
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Sanitized fixture output and real-run results. Never include CLI credentials.
