@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/server-filesystem": "2.4.2",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.8.4",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"
