@@ -1,4 +1,10 @@
-# Agent Relay
+<p align="center">
+  <img src="logo.svg" alt="Agent Relay 标志" width="80" height="80">
+</p>
+
+<h1 align="center">Agent Relay</h1>
+
+<p align="center">多人共享 AI 对话与团队记忆</p>
 
 [English](README.md) · [快速上手](docs/QUICKSTART.md) · [真实协作手册](docs/DEMO.md) · [验收证据](docs/EVIDENCE.md) · [开发路线](docs/ROADMAP.md) · [CSDN 博客](https://blog.csdn.net/dare_kz/article/details/172501320)
 
@@ -6,11 +12,11 @@
 
 **实验性 Alpha 源码，不是生产就绪版本。** 仅面向单机可信团队，不承诺不可信用户托管。
 
-![两个独立登录窗口共享真实Agent对话](docs/media/shared-chat.png)
+![团队成员共享真实 Agent 对话，图中为双账号验收示例](docs/media/shared-chat.png)
 
 ## 视频演示
 
-**协作工作，约72秒：** 两个账号共享消息、直接发送、顺序执行和连续上下文。
+**协作工作，约 72 秒：** 多人共享消息、按角色权限直接发送，消息按作者记录、顺序执行，后续提问承接已有上下文。录像使用两个独立登录账号验收。
 
 https://github.com/user-attachments/assets/cc674691-e31b-4132-ac67-5dab152d8105
 

@@ -1,16 +1,22 @@
-# Agent Relay
+<p align="center">
+  <img src="logo.svg" alt="Agent Relay logo" width="80" height="80">
+</p>
+
+<h1 align="center">Agent Relay</h1>
+
+<p align="center">Multi-user AI collaboration with shared conversations and team memory.</p>
 
 [简体中文](README.zh-CN.md) · [Quick Start](docs/QUICKSTART.md) · [Usage Guide (Chinese)](docs/DEMO.md) · [Evidence](docs/EVIDENCE.md) · [Roadmap](docs/ROADMAP.md) · [Blog (Chinese)](https://blog.csdn.net/dare_kz/article/details/172501320)
 
-A shared Agent conversation for teams: teammates see the same messages and streamed replies, send according to their roles, and share one FIFO request queue with continuous context.
+A shared Agent conversation for teams: multiple members see the same messages and streamed replies, send according to their roles, and share one FIFO request queue with continuous context.
 
 **Experimental Alpha source, not production-ready.** Single-host, trusted-team use only. The UI is Chinese; installation and contributor documentation are available in English.
 
-![Two independently logged-in teammates sharing one real Agent conversation](docs/media/shared-chat.png)
+![Team members sharing one real Agent conversation, shown in a two-account acceptance test](docs/media/shared-chat.png)
 
 ## Watch The Workflow
 
-**Collaborative work, about72 seconds:** independent accounts, shared messages, FIFO and continuous context.
+**Collaborative work, about 72 seconds:** multi-user collaboration through shared messages, per-author FIFO and continuous context. Recorded with two independently logged-in accounts.
 
 https://github.com/user-attachments/assets/cc674691-e31b-4132-ac67-5dab152d8105
 
