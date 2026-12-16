@@ -35,7 +35,7 @@ jobs:
       - run: pnpm verify:conversation-layout
       - run: pnpm verify:shared-memory
       - run: pnpm verify:multipage
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: acceptance-evidence
