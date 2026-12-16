@@ -10,7 +10,7 @@ export function includeSourcePath(relative) {
   const file = relative.replaceAll(path.sep, '/');
   const segments = file.split('/');
   if (segments.some((segment) => excludedSegments.has(segment) || segment === '.DS_Store' || segment === '.npmrc' ||
-    (segment.startsWith('.env') && !['.env.example', '.env.sample'].includes(segment)))) return false;
+    (segment.startsWith('.env') && segment !== '.env.example'))) return false;
   if (excludedFiles.has(file) || ['docs/code-map', 'docs/antigravity', 'docs/assets'].some((prefix) => file === prefix || file.startsWith(`${prefix}/`))) return false;
   return !/\.(log|pem|key|p12|pfx|tsbuildinfo)$/i.test(file);
 }

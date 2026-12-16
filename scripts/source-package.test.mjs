@@ -45,9 +45,20 @@ test('copy preserves included files and refuses symlinks to prevent accidental e
 });
 
 test('public source keeps implementation, fixtures, one lockfile, docs, license and selected media', () => {
-  for (const file of ['package.json', 'pnpm-lock.yaml', 'LICENSE', '.env.example', '.env.sample', '.gitignore',
+  for (const file of ['package.json', 'pnpm-lock.yaml', 'LICENSE', '.env.example', '.gitignore',
     '.github/workflows/verify.yml', 'apps/web/src/App.tsx', 'apps/server/src/index.ts',
-    'scripts/fixtures/fake-codex.cjs', 'docs/QUICKSTART.md', 'docs/media/shared-chat.png']) {
+    'scripts/fixtures/fake-codex.cjs', 'docs/QUICKSTART.md', 'docs/media/shared-chat.png',
+    'docs/ARCHITECTURE.md', 'docs/AGENTSCOPE_EVALUATION.md',
+    'docs/media/architecture.png', 'docs/media/architecture.svg',
+    'docs/media/shared-conversation-flow.png', 'docs/media/shared-conversation-flow.svg',
+    'docs/media/team-memory-flow.png', 'docs/media/team-memory-flow.svg']) {
     assert.equal(includeSourcePath(file), true, file);
+  }
+});
+
+test('public source includes only example as an environment template', () => {
+  assert.equal(includeSourcePath('.env.example'), true);
+  for (const file of ['.env', '.env.sample', '.env.samlpe', '.env.local', '.env.production']) {
+    assert.equal(includeSourcePath(file), false, file);
   }
 });

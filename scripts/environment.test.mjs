@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadProjectEnvironment } from './environment.mjs';
+import { parseEnv } from 'node:util';
 
 test('root .env loads with shell variables taking precedence and a missing file allowed', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'relay-env-'));
@@ -21,7 +22,12 @@ test('root .env loads with shell variables taking precedence and a missing file 
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
-test('sample is a byte-identical non-secret alias of example', async () => {
-  assert.equal(await readFile(new URL('../.env.sample', import.meta.url), 'utf8'),
-    await readFile(new URL('../.env.example', import.meta.url), 'utf8'));
+test('example is the only environment template and retains application defaults', async () => {
+  const files = await readdir(new URL('../', import.meta.url));
+  assert.deepEqual(files.filter((file) => /^\.env\.(example|sample|samlpe)$/.test(file)), ['.env.example']);
+  const values = parseEnv(await readFile(new URL('../.env.example', import.meta.url), 'utf8'));
+  assert.equal(values.PORT, '3011');
+  assert.equal(values.HOST, '127.0.0.1');
+  assert.equal(values.AGENT_RELAY_WEB_PORT, '5173');
+  assert.equal(values.AGENT_RELAY_STATE_FILE, '.data/state.json');
 });

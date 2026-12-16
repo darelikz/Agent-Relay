@@ -2,10 +2,10 @@
 
   <section style="border:1px solid #E4E4E7;padding:4px;margin:0 10px 12px;">
   <section style="margin:0;overflow:hidden;">
-    <span leaf=""><img alt="Agent Relay：多人共享 AI 对话与团队记忆，封面采用双账号实测画面" src="../media/agent-relay-cover.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span>
+    <span leaf=""><img alt="Agent Relay 项目标志" src="../media/agent-relay-logo.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span>
   </section>
 </section><p style="font-size:12px;color:#A1A1AA;text-align:center;margin:0 10px 28px;letter-spacing:0;">
-  <span leaf="">Agent Relay：多人共享 AI 对话与团队记忆，封面采用双账号实测画面</span>
+  <span leaf="">Agent Relay 项目标志</span>
 </p>
 <section style="margin:10px 10px 40px;padding:32px 24px 24px;border-top:1px solid #E4E4E7;border-bottom:1px solid #E4E4E7;background:#FFFFFF;">
   <p style="font-size:11px;color:#A1A1AA;letter-spacing:0;margin:0 0 18px;font-weight:400;">
@@ -21,7 +21,10 @@
   <span leaf="">我要的用法很具体。团队成员分别登录，进入</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">同一个对话框</span></span><span leaf="">，能看到其他成员的问题和 AI 的回复，也能接着补充材料、提问。第一版却让人先处理操作权和交接。流程能走通，日常聊天还是别扭。</span>
 </p>
 <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
-  <span leaf="">后来就围绕这个问题返工。共享消息、排队执行、团队记忆和页面布局都跟着改了。这篇记录当前做法，以及实际验收时遇到的限制。项目目前是</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">实验性单机应用</span></span><span leaf="">，源码已整理，仓库地址等正式发布后再补。</span>
+  <span leaf="">后来就围绕这个问题返工。共享消息、排队执行、团队记忆和页面布局都跟着改了。这篇记录当前做法，以及实际验收时遇到的限制。项目目前是</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">实验性单机应用</span></span><span leaf="">。</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">项目源码：</span><a href="https://github.com/darelikz/Agent-Relay" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">darelikz/Agent-Relay</span></a><span leaf="">。</span>
 </p></section>
 <section style="padding:0 10px 40px;">
   <p style="font-size:11px;color:#A1A1AA;margin:0 0 16px;letter-spacing:0;">
@@ -30,15 +33,15 @@
   <section style="display:flex;justify-content:space-between;">
     <section style="flex:1;background:#FAFAFA;border-top:1px solid #E4E4E7;padding:18px 12px 16px;margin-right:8px;">
       <p style="font-size:11px;color:#A1A1AA;font-weight:500;margin:0 0 8px;letter-spacing:0;"><span leaf="">01</span></p>
-      <p style="font-size:13px;font-weight:700;color:#27272A;margin:0;line-height:1.5;"><span leaf="">多人共享对话</span></p>
+      <p style="font-size:13px;font-weight:700;color:#27272A;margin:0;line-height:1.5;"><span leaf="">架构与共享对话</span></p>
     </section>
     <section style="flex:1;background:#FAFAFA;border-top:1px solid #E4E4E7;padding:18px 12px 16px;margin-right:8px;">
       <p style="font-size:11px;color:#A1A1AA;font-weight:500;margin:0 0 8px;letter-spacing:0;"><span leaf="">02</span></p>
-      <p style="font-size:13px;font-weight:700;color:#27272A;margin:0;line-height:1.5;"><span leaf="">上下文怎么接续</span></p>
+      <p style="font-size:13px;font-weight:700;color:#27272A;margin:0;line-height:1.5;"><span leaf="">上下文与记忆流程</span></p>
     </section>
     <section style="flex:1;background:#FAFAFA;border-top:1px solid #E4E4E7;padding:18px 12px 16px;">
       <p style="font-size:11px;color:#A1A1AA;font-weight:500;margin:0 0 8px;letter-spacing:0;"><span leaf="">03</span></p>
-      <p style="font-size:13px;font-weight:700;color:#27272A;margin:0;line-height:1.5;"><span leaf="">新话题复用记忆</span></p>
+      <p style="font-size:13px;font-weight:700;color:#27272A;margin:0;line-height:1.5;"><span leaf="">AgentScope 接入取舍</span></p>
     </section>
   </section>
 </section>
@@ -46,6 +49,47 @@
   <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
     <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
       <span leaf="">01</span>
+    </p>
+    <section style="margin-top:8px;">
+      <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">
+        <span leaf="">ARCHITECTURE</span>
+      </p>
+      <h3 style="font-size:20px;font-weight:800;color:#27272A;margin:0;letter-spacing:0;line-height:1.4;">
+        <span leaf="">当前代码的架构</span>
+      </h3>
+    </section>
+  </section>
+
+  <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">现在的实现分在浏览器、API 和 Runtime 三处。浏览器负责工作台，API 处理账号、成员权限、消息队列和记忆审核；Runtime Adapter 在服务所在机器启动真实 CLI。还没有独立 Bridge 服务，也没有接外部数据库。</span>
+</p>
+<section style="border:1px solid #E4E4E7;padding:4px;margin:0 10px 12px;">
+  <section style="margin:0;overflow:hidden;">
+    <span leaf=""><img alt="架构图：消息经过授权和 Topic 队列，组装上下文后启动 CLI，结果持久化再通知成员刷新" src="../media/architecture.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span>
+  </section>
+</section><p style="font-size:12px;color:#A1A1AA;text-align:center;margin:0 10px 28px;letter-spacing:0;">
+  <span leaf="">架构图：消息经过授权和 Topic 队列，组装上下文后启动 CLI，结果持久化再通知成员刷新</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">实时同步走通知加读取。SSE 发状态变更通知，浏览器收到后再读取经过 Workspace 授权的状态。状态先保存为 JSON 文件，成功后才发通知。当前是单进程存储，没有多实例协调。</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">另一个条件是每个 Topic 最多一个活动请求。几位成员可以同时提交问题，应用按顺序处理，保留每条消息的作者。多人聊天不等于多个 AI Agent 同时推理。</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">更完整的模块职责、接口与限制见仓库的</span><a href="https://github.com/darelikz/Agent-Relay/blob/main/docs/ARCHITECTURE.md" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">架构文档</span></a><span leaf="">。下面的时序图和记忆流程图也依据当前代码绘制，图本身不算新增运行</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">验收</span></span><span leaf="">。</span>
+</p>
+
+</section>
+<section style="padding:0 10px;">
+  <section style="height:1px;background:#E4E4E7;margin:0;">
+    <span leaf=""><br></span>
+  </section>
+</section>
+<section style="margin-top:56px;margin-bottom:32px;padding:0 10px;">
+  <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
+    <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
+      <span leaf="">02</span>
     </p>
     <section style="margin-top:8px;">
       <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">
@@ -102,7 +146,7 @@
   <span leaf="">B 接着提出拆分计划的要求。双方看到 B 的消息和新回复，回复中保留了 A 提供的</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">项目代号</span></span><span leaf="">。</span>
 </p></section></section></section>
 <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
-  <span leaf="">图 1 和图 2 来自两次验收，时间和测试代号不同。静态图片展示的是其中几个状态，连续发送、排队和回复过程另有本地验收记录。公开素材里的姓名、邮箱和代号都是</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">测试资料</span></span><span leaf="">，不是默认账号。</span>
+  <span leaf="">图 1 和图 2 来自两次验收，时间和测试代号不同。静态图片展示的是其中几个状态。完整过程可看</span><a href="https://github.com/user-attachments/assets/cc674691-e31b-4132-ac67-5dab152d8105" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">协作工作录像</span></a><span leaf="">，链接打开后播放，不要求在 CSDN 上传视频。公开素材里的姓名、邮箱和代号都是</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">测试资料</span></span><span leaf="">，不是默认账号。</span>
 </p>
 
 </section>
@@ -114,7 +158,7 @@
 <section style="margin-top:56px;margin-bottom:32px;padding:0 10px;">
   <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
     <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
-      <span leaf="">02</span>
+      <span leaf="">03</span>
     </p>
     <section style="margin-top:8px;">
       <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">
@@ -144,6 +188,19 @@
 <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
   <span leaf="">每一轮仍然会启动一次</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">独立 CLI 执行</span></span><span leaf="">。连续对话由应用补入历史实现，没有迁移某个 CLI 的原生会话，也没有依赖它的 resume 状态。这样能检查每一轮实际给了什么内容，但也要承担历史组装和截断的工作。</span>
 </p>
+<section style="border:1px solid #E4E4E7;padding:4px;margin:0 10px 12px;">
+  <section style="margin:0;overflow:hidden;">
+    <span leaf=""><img alt="时序图：成员提交消息，API 保存请求，轮到后启动 CLI，正文保存后通知在线成员刷新" src="../media/shared-conversation-flow.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span>
+  </section>
+</section><p style="font-size:12px;color:#A1A1AA;text-align:center;margin:0 10px 28px;letter-spacing:0;">
+  <span leaf="">时序图：成员提交消息，API 保存请求，轮到后启动 CLI，正文保存后通知在线成员刷新</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">消息先提交，轮到时才构建输入。这样 B 的问题可以读到 A 刚刚完成的回复，而不会提前拿到排在后面的消息。历史最多保留 20 个</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">成功轮次</span></span><span leaf="">，预算为 24000 字符；取消、失败的轮次不会被当作成功历史带进去。</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">请求开始前还会重新检查发送者权限。如果成员在排队期间被移出团队，不能凭之前已经入队就继续启动 CLI。CLI 返回退出码 0 也不够，应用还要检查有没有非空助手正文。</span>
+</p>
 
 </section>
 <section style="padding:0 10px;">
@@ -154,7 +211,7 @@
 <section style="margin-top:56px;margin-bottom:32px;padding:0 10px;">
   <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
     <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
-      <span leaf="">03</span>
+      <span leaf="">04</span>
     </p>
     <section style="margin-top:8px;">
       <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">
@@ -172,14 +229,13 @@
 <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
   <span leaf="">目前保留</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">人工审核</span></span><span leaf="">。成员新建记忆，填写标题、内容、标签和范围，提交后由 Owner 或 Admin 发布、拒绝。也可以从助手回复点“整理为记忆”，先编辑内容再提交。普通 Member 不能发布，Viewer 只能查看。</span>
 </p>
-<section style="margin:0 0 20px;border-radius:8px;overflow:hidden;background:#F6F8FA;border:1px solid #E5E7EB;border-left:3px solid #52525B;">
-  <section style="padding:7px 14px;border-bottom:1px solid #E5E7EB;">
-    <span style="font-size:12px;color:#9CA3AF;font-family:Consolas,Monaco,monospace;letter-spacing:0;"><span leaf="">text</span></span>
+<section style="border:1px solid #E4E4E7;padding:4px;margin:0 10px 12px;">
+  <section style="margin:0;overflow:hidden;">
+    <span leaf=""><img alt="记忆流程图：成员提交草稿，管理员批准或拒绝，已发布内容按策略选入后续请求" src="../media/team-memory-flow.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span>
   </section>
-  <section style="padding:11px 14px;">
-    <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:13px;line-height:1.6;color:#24292F;overflow-wrap:anywhere;"><span leaf="">成员提交草稿 → Owner / Admin 审核 → 发布或拒绝</span></p>
-  </section>
-</section>
+</section><p style="font-size:12px;color:#A1A1AA;text-align:center;margin:0 10px 28px;letter-spacing:0;">
+  <span leaf="">记忆流程图：成员提交草稿，管理员批准或拒绝，已发布内容按策略选入后续请求</span>
+</p>
 <section style="border:1px solid #E4E4E7;padding:4px;margin:0 10px 12px;">
   <section style="margin:0;overflow:hidden;">
     <span leaf=""><img alt="图 3：成员提交记忆后，Owner 审核发布，双方记忆库显示同一条已发布记录" src="../media/shared-memory.png" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span>
@@ -215,6 +271,9 @@
 <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
   <span leaf="">图 3 和图 4 来自</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">两次验收</span></span><span leaf="">，测试代号不同。两张图展示的是发布状态，新 Topic 的复用结果依据前述真实 OpenCode 验收记录。现在还没有语义检索、记忆编辑、撤销发布、删除或版本历史，离完整知识库还有不少工作。</span>
 </p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <a href="https://github.com/user-attachments/assets/d46a7596-eb20-4fa4-a20d-1afc46056053" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">团队记忆录像</span></a><span leaf="">单独记录提交、审核和新 Topic 的复用过程。它与前面的协作工作录像是两支素材，不应拼成同一次操作来描述。</span>
+</p>
 
 </section>
 <section style="padding:0 10px;">
@@ -225,7 +284,7 @@
 <section style="margin-top:56px;margin-bottom:32px;padding:0 10px;">
   <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
     <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
-      <span leaf="">04</span>
+      <span leaf="">05</span>
     </p>
     <section style="margin-top:8px;">
       <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">
@@ -259,7 +318,7 @@
 <section style="margin-top:56px;margin-bottom:32px;padding:0 10px;">
   <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
     <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
-      <span leaf="">05</span>
+      <span leaf="">06</span>
     </p>
     <section style="margin-top:8px;">
       <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">
@@ -279,13 +338,13 @@
     <span style="font-size:12px;color:#9CA3AF;font-family:Consolas,Monaco,monospace;letter-spacing:0;"><span leaf="">bash</span></span>
   </section>
   <section style="padding:11px 14px;">
-    <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:13px;line-height:1.6;color:#24292F;overflow-wrap:anywhere;"><span leaf="">cp .env.sample .env</span></p>
+    <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:13px;line-height:1.6;color:#24292F;overflow-wrap:anywhere;"><span leaf="">cp .env.example .env</span></p>
 <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:13px;line-height:1.6;color:#24292F;overflow-wrap:anywhere;"><span leaf="">pnpm install --frozen-lockfile</span></p>
 <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:13px;line-height:1.6;color:#24292F;overflow-wrap:anywhere;"><span leaf="">pnpm dev</span></p>
   </section>
 </section>
 <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
-  <span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">.env.sample</span></span><span leaf=""> 和 </span><span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">.env.example</span></span><span leaf=""> 内容相同，任选其一。如果已有 </span><span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">.env</span></span><span leaf="">，保留现有配置，</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">不要覆盖</span></span><span leaf="">。启动脚本读取根目录的 </span><span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">.env</span></span><span leaf="">，同名终端环境变量优先。</span>
+  <span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">.env.example</span></span><span leaf=""> 是唯一配置模板。如果已有 </span><span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">.env</span></span><span leaf="">，保留现有配置，</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">不要覆盖</span></span><span leaf="">。启动脚本读取根目录的 </span><span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">.env</span></span><span leaf="">，同名终端环境变量优先。</span>
 </p>
 <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
   <span leaf="">打开 </span><span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">http://localhost:5173</span></span><span leaf="">，点击“注册”，填写姓名、邮箱和自己设置的密码。</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">首次自建团队</span></span><span leaf="">时邀请码留空。没有预置管理员账号，也没有通用登录密码；目前没有邮箱验证和密码找回，测试时也要记住自己设置的密码。</span>
@@ -332,7 +391,7 @@
   <span leaf="">遇到 </span><span style="background:#F4F4F5;color:#27272A;padding:2px 6px;border-radius:4px;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:14px;"><span leaf="">state_file_locked</span></span><span leaf="">，先找是否已经有实例使用这份数据。继续用现有服务，或在原终端按 Ctrl+C 停掉再启动，不要删除仍在使用的</span><span style="border-bottom:2px solid #52525B;font-weight:600;color:#27272A;"><span leaf="">锁文件</span></span><span leaf="">。</span>
 </p>
 <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
-  <span leaf="">更细的操作和参数见项目中的</span><a href="../QUICKSTART.md" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">快速使用文档</span></a><span leaf="">和</span><a href="../CONFIGURATION.md" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">配置说明</span></a><span leaf="">。发布到 CSDN 时，把这两个相对链接换成实际仓库里的文档地址。</span>
+  <span leaf="">更细的操作和参数见仓库中的</span><a href="https://github.com/darelikz/Agent-Relay/blob/main/docs/QUICKSTART.md" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">快速使用文档</span></a><span leaf="">和</span><a href="https://github.com/darelikz/Agent-Relay/blob/main/docs/CONFIGURATION.md" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">配置说明</span></a><span leaf="">。</span>
 </p>
 
 </section>
@@ -344,7 +403,7 @@
 <section style="margin-top:56px;margin-bottom:32px;padding:0 10px;">
   <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
     <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
-      <span leaf="">06</span>
+      <span leaf="">07</span>
     </p>
     <section style="margin-top:8px;">
       <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">
@@ -387,7 +446,41 @@
 <section style="margin-top:56px;margin-bottom:32px;padding:0 10px;">
   <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
     <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
-      <span leaf="">07</span>
+      <span leaf="">08</span>
+    </p>
+    <section style="margin-top:8px;">
+      <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">
+        <span leaf="">AGENTSCOPE</span>
+      </p>
+      <h3 style="font-size:20px;font-weight:800;color:#27272A;margin:0;letter-spacing:0;line-height:1.4;">
+        <span leaf="">要不要换成 AgentScope</span>
+      </h3>
+    </section>
+  </section>
+
+  <p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">目前没有用 AgentScope 重写。看过它的</span><a href="https://doc.agentscope.io/tutorial/quickstart_key_concept.html" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">核心概念</span></a><span leaf="">和</span><a href="https://doc.agentscope.io/tutorial/workflow_concurrent_agents.html" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">并发 Agent 示例</span></a><span leaf="">后，值得试的部分是多身份消息 formatter、多 Agent 分工、工具循环和 tracing。账号、成员权限、Topic 队列、页面同步和人工记忆审核，仍然要由应用处理。</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">Agent Relay 现在把带作者的成功历史组装成文本交给 CLI。AgentScope 的多身份 formatter 可以作为另一种模型输入方式，但是否更准确地理解几位成员的发言，需要在同一模型、同一材料下比较。换框架不会自动补上多人浏览器协作。</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">如果以后要做“一个 Agent 查材料，另一个 Agent 复核”，可以保留现在的协作层，在 Adapter 后增加 AgentScope worker。本文核对的是 Python API，接入会增加 Python 环境、进程管理、事件转换、停止和部署检查。目前这条路径只是方案，没有实现，也没有收益实测。</span>
+</p>
+<p style="margin-bottom:22px;font-size:15px;line-height:1.8;text-align:justify;color:#52525B;letter-spacing:0;">
+  <span leaf="">具体取舍和试验门槛放在</span><a href="https://github.com/darelikz/Agent-Relay/blob/main/docs/AGENTSCOPE_EVALUATION.md" style="color:#27272A;text-decoration:underline;overflow-wrap:anywhere;"><span leaf="">AgentScope 接入评估</span></a><span leaf="">。先补三人独立账号、跨 Workspace 隔离和并发恢复测试，再考虑扩大框架改动。</span>
+</p>
+
+</section>
+<section style="padding:0 10px;">
+  <section style="height:1px;background:#E4E4E7;margin:0;">
+    <span leaf=""><br></span>
+  </section>
+</section>
+<section style="margin-top:56px;margin-bottom:32px;padding:0 10px;">
+  <section style="padding-bottom:20px;border-bottom:1px solid #E4E4E7;">
+    <p style="font-size:24px;font-weight:900;color:#E4E4E7;margin:0;line-height:1;letter-spacing:0;">
+      <span leaf="">09</span>
     </p>
     <section style="margin-top:8px;">
       <p style="font-size:10px;color:#A1A1AA;font-weight:500;letter-spacing:0;margin:0 0 6px;text-transform:uppercase;">

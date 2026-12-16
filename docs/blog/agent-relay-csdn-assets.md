@@ -1,42 +1,47 @@
 # Agent Relay 博客发布素材
 
-主稿：[agent-relay-csdn.md](agent-relay-csdn.md)。这份清单供发布时使用，不属于文章正文。
+主稿：[agent-relay-csdn.md](agent-relay-csdn.md)。本清单不属于文章正文。
 
-标题与定位采用“多人共享 AI 对话与团队记忆”。A、B 和双窗口是现有验收示例，不是两人参与上限；正文已区分多人协作设计和双账号实测，未声称完成三人以上并发验收。
+仓库：[darelikz/Agent-Relay](https://github.com/darelikz/Agent-Relay)。已发布文章：[CSDN](https://blog.csdn.net/dare_kz/article/details/172501320)。本次更新的是本地文稿，尚未提交 CSDN 发布。
 
-## 封面与四张正文图
+## 封面与正文图片
 
-| 正文位置 | 本地素材 | 发布时的处理 |
+| 位置 | 本地素材 | 处理 |
 | --- | --- | --- |
-| 文章封面与开头 | [agent-relay-cover.png](../media/agent-relay-cover.png) | 横版 2816 × 1584，上传为文章封面；编辑器可选裁切时保留标题和完整双窗口 |
-| 第 1 节，图 1 | [shared-chat.png](../media/shared-chat.png) | 上传原图，保留图注；可点击放大查看双窗口 |
-| 第 1 节，图 2 | [collaboration-preview.png](../media/collaboration-preview.png) | 作为普通图片上传，展示 B 发送消息后的双端状态 |
-| 第 3 节，图 3 | [shared-memory.png](../media/shared-memory.png) | 上传原图，保留图注 |
-| 第 3 节，图 4 | [team-memory-preview.png](../media/team-memory-preview.png) | 作为普通图片上传，展示另一轮审核发布状态 |
+| 封面与开头 | [agent-relay-logo.png](../media/agent-relay-logo.png) | 由现有 logo.svg 渲染，白底方图；用于封面，避免平台不支持 SVG 上传 |
+| 当前代码的架构 | [architecture.png](../media/architecture.png) | 当前实现总览，上传原图，允许读者点击放大 |
+| 第 1 节，图 1 | [shared-chat.png](../media/shared-chat.png) | 两个独立浏览器账号的共享对话实测 |
+| 第 1 节，图 2 | [collaboration-preview.png](../media/collaboration-preview.png) | 另一批次的双端聊天状态 |
+| 第 2 节，时序图 | [shared-conversation-flow.png](../media/shared-conversation-flow.png) | 请求提交、执行、持久化与授权刷新；纵向是顺序，不是耗时 |
+| 第 3 节，记忆流程图 | [team-memory-flow.png](../media/team-memory-flow.png) | 人工审核后按策略选入后续请求 |
+| 第 3 节，图 3 | [shared-memory.png](../media/shared-memory.png) | 双端审核发布实测 |
+| 第 3 节，图 4 | [team-memory-preview.png](../media/team-memory-preview.png) | 另一批次的审核状态 |
 
-本稿已改为纯图文版，不需要视频上传、播放器或外部视频链接。两张原视频封面现在作为普通过程图使用，正文已补上双账号协作和记忆复用的操作顺序。项目中的原 MP4 与字幕文件保留，不影响 README 或本地查看。
+三张技术图依据公开源码提交 `577e67ecde601a557fa5e2ee1bd3e3fc3aa3b519` 绘制，PNG/SVG 成对保留；图的检查不等于新增模型验收。架构说明见 [ARCHITECTURE.md](../ARCHITECTURE.md)。旧的生成式横版封面保留，但不再用于本次封面。
 
-文章封面通过内置 ImageGen 以真实共享对话截图作参考生成标题排版，写有“Agent Relay”“多人共享 AI 对话与团队记忆”和“双账号实测画面”。封面不是原始验收截图，界面细节以正文原图为准；不要把封面用于逐字核对回复或当成新增多人实测证据。
+四张实测图属于不同批次，时间与代号不同，不应描述为同一次操作。A/B 与双窗口是现有验收示例，不是产品参与人数上限；三名及以上成员的完整并发验收尚未完成。画面中的账号与代号是测试资料，不是默认账号。
 
-图 1、图 3 来自较早的验收，图 2、图 4 来自后来的录制。它们属于不同批次，时间、测试代号不同；不要把几张素材描述为同一次运行。静态图片不能完整展示排队或证明新 Topic 读取了记忆，正文对此有说明。所有画面里的账号、邮箱、内容和代号都是测试资料，不能据此登录。
+## 视频外链
 
-## CSDN 发布替换
+- [协作工作录像](https://github.com/user-attachments/assets/cc674691-e31b-4132-ac67-5dab152d8105)
+- [团队记忆录像](https://github.com/user-attachments/assets/d46a7596-eb20-4fa4-a20d-1afc46056053)
 
-1. 使用 Markdown 主稿，上传一张封面和四张正文图，把 `../media/` 相对图片地址换成编辑器返回的地址。
-2. 封面同时用于文章封面选择；若平台自动在正文显示封面，可删除 Markdown 开头的重复封面。四张正文图均作为普通插图使用，不设置视频播放链接。保留图注、操作顺序和测试素材说明。
-3. 发布仓库后，替换快速使用文档、配置说明的相对链接，再补实际仓库地址。尚未有地址时删掉文档链接句，不填占位 URL。
-4. 正文末尾的 HTML 注释是编辑备忘，发布前可删除。文章发布链接留待发布后回填。
+两条用户提供的可播放附件链接已写入主稿，作为普通外链打开，不依赖 CSDN 视频上传或内嵌播放器。平台若拦截外链，可保留仓库地址，让读者从 README 查看；本地 MP4 与字幕不删。
 
-## 公众号排版副本
+## 更新 CSDN
 
-同目录另有石墨极简风的纯正文 HTML 与带复制按钮的预览页。HTML 是同一篇内容的排版副本，不替代 CSDN Markdown。图片使用本地相对路径，公众号也需重新上传；没有视频占位。未加入虚构署名或“三连”文案。
+1. 保留编辑器中已经上传成功的四张实测图片地址，不要用本地相对地址覆盖。
+2. 上传 logo PNG 和三张技术图，把主稿对应的 `../media/` 图片地址换成平台返回的地址。封面选择 logo。
+3. 合并新增架构章节、时序说明、记忆流程、AgentScope 评估及两条视频外链。AgentScope 方案尚未实施，不改写成已支持功能。
+4. 预览检查八张图片、图注和两条外链，再发布。若正文自动显示封面，可去掉开头重复的 logo。删除末尾发布备忘注释。
 
-正文文件：`agent-relay-csdn_排版_石墨极简风(graphite-minimal).html`。预览文件：`agent-relay-csdn_排版_石墨极简风(graphite-minimal)_预览.html`。打开预览，点击“复制到公众号”，再到编辑器粘贴。纯正文校验无错误、无警告；桌面与手机预览的图片、正文、表格、代码、操作步骤和复制按钮均已检查。
+## 公众号副本
 
-## 文稿复核
+同目录石墨极简风 HTML 与带复制按钮预览，来自同一 Markdown。图片和视频外链保留，公众号需自行上传图片；外链是否可跳转以目标平台实际规则为准。不加入虚构署名或体验。
 
-按 `no-ai-slop/eval.md` 检查了事实边界、原有语气、重复句式和结尾。修改集中在开头的真实返工经历、泛化判断、反复使用的二元对照以及概括式结语；保留队列、上下文、审核、CLI 配置和未验收项。没有添加开发时长、用户规模、效率提升或未经验证的使用感受。
+- 正文：`agent-relay-csdn_排版_石墨极简风(graphite-minimal).html`
+- 预览：`agent-relay-csdn_排版_石墨极简风(graphite-minimal)_预览.html`
 
-这些调整减少了模板化表达，不代表任何检测器的分数承诺。发布时增加自己的真实操作细节可以继续完善文章，勿添加编造的体验。
+文章保留原有返工经历，新增说明只写代码和官方文档支持的行为。没有添加团队规模、效率提升或未经验证的 AgentScope 收益，不对 AI 检测器分数作承诺。
 
-公开文件与媒体元数据检查见 [PUBLIC_PRIVACY](../PUBLIC_PRIVACY.md)。现有 LICENSE 的 Kratos 版权署名未改动。
+公开文件检查范围见 [PUBLIC_PRIVACY.md](../PUBLIC_PRIVACY.md)。不修改 LICENSE 署名或 Git 提交历史。

@@ -1,312 +1,99 @@
-# Agent Relay 架构设计
+# Agent Relay 当前实现架构
 
-## 1. 设计原则
+本文按当前共享对话代码编写。成员分别登录，在同一个 Topic 里发送消息，应用按顺序启动真实 Agent CLI。这里的“多人”是团队成员，不表示多个 AI Agent 同时推理。
 
-Agent Relay 是 Agent 任务的团队值班室，围绕执行、观察和交接组织工作。它要同时解决三件事：
+## 1. 总体架构
 
-1. **团队怎么一起看 Agent 干活**
-2. **Agent 能力怎么配置、扩展和复用**
-3. **多人怎么接力，团队经验怎么沉淀**
+![当前实现：浏览器、授权 API、Topic 队列、上下文构建、CLI、状态提交和实时刷新](media/architecture.png)
 
-因此架构分四层：
+[可缩放 SVG](media/architecture.svg)。图中的组件都属于当前实现，没有独立 Local Bridge、外部数据库或消息队列服务。
 
-```text
-Collaboration Layer
-Agent Layer
-Capability Layer
-Runtime Layer
-```
-
-## 2. 顶层架构
-
-以下为目标分层，非全部已实施。当前 API 直接启动 CLI；Local Bridge 和 Plugin Registry 未实现。
-
-```mermaid
-flowchart TB
-    subgraph Collaboration[Collaboration Layer]
-        direction LR
-        Workspace[Workspace]
-        Topic[Topic]
-        Event[Event Stream]
-        Handoff[Handoff]
-    end
-
-    subgraph Agent[Agent Layer]
-        direction LR
-        Profile[Agent Profile]
-        Prompt[Prompt / Persona]
-        Model[Model Config]
-        ToolPolicy[Tool Policy]
-        MemoryPolicy[Memory Policy]
-    end
-
-    subgraph Capability[Capability Layer]
-        direction LR
-        Plugin[Plugin Registry]
-        Skill[Skill Registry]
-        MCP[MCP Connector]
-        Permission[Permission Model]
-    end
-
-    subgraph Runtime[Runtime Layer]
-        direction LR
-        Bridge[Local Bridge]
-        Adapters[Runtime Adapters]
-        CLI[CLI Agents]
-    end
-
-    Collaboration --> Agent
-    Agent --> Capability
-    Agent --> Runtime
-    Runtime --> Collaboration
-```
-
-## 3. 分层说明
-
-| 层 | 负责什么 | 不负责什么 |
+| 组件 | 当前职责 | 主要源码 |
 | --- | --- | --- |
-| Collaboration Layer | Workspace、Topic、Event、Handoff、权限和租户隔离 | 不负责模型调用和工具实现 |
-| Agent Layer | Agent Profile、提示词、模型配置、能力绑定、记忆策略 | 不负责具体执行 |
-| Capability Layer | Skill、MCP、能力注册；Plugin Registry 为规划 | 不负责任务现场 |
-| Runtime Layer | CLI Runtime、执行适配器、事件上报；Local Bridge 为规划 | 不负责业务语义 |
+| Web Console | 共享聊天、团队记忆、资源与成员管理；各自浏览器保留输入草稿 | [App.tsx](../apps/web/src/App.tsx)、[SharedConversation.tsx](../apps/web/src/components/SharedConversation.tsx) |
+| API / 授权 | Session、Workspace 成员与角色检查；过滤状态响应 | [index.ts](../apps/server/src/index.ts)、[authorization.ts](../apps/server/src/authorization.ts) |
+| Topic 队列 | 保存作者与请求；顺序执行、取消、停止、继续 | [conversationRoutes.ts](../apps/server/src/conversationRoutes.ts)、[conversation.ts](../apps/server/src/conversation.ts) |
+| ConversationService | 获取下一条请求，准备输入，启动 Adapter，消费事件 | [conversationService.ts](../apps/server/src/conversationService.ts) |
+| 输入构建 | Agent 配置、成功历史、Skill/MCP 清单、已发布记忆、当前问题 | [capabilityRuntime.ts](../apps/server/src/capabilityRuntime.ts) |
+| Runtime Adapter | 将统一 start/stream/stop 接口映射到四种 CLI | [OpenCode Adapter](../adapters/opencode/src/index.ts)、[runtime-shell](../packages/runtime-shell/src/index.ts) |
+| 状态与通知 | 串行事务、JSON 保存、Workspace 通知、授权刷新 | [stateCommit.ts](../apps/server/src/stateCommit.ts)、[stateStorage.ts](../apps/server/src/stateStorage.ts)、[eventBus.ts](../apps/server/src/eventBus.ts) |
 
-## 4. 关键组件
+Web 使用 React、Vite、TypeScript；API 使用 Node 内置 HTTP 服务。CLI 与获批的 stdio MCP 在 API 宿主机执行，继承宿主机环境。当前没有执行沙箱，不能将 Workspace 权限当作文件系统隔离。
 
-### 4.1 Web Console
+## 2. 共享对话执行与同步
 
-团队用户的主要入口，包含：
+![共享对话请求从提交、入队、执行到各端刷新的时序](media/shared-conversation-flow.png)
 
-- Workspace
-- Project
-- Agent
-- Topic
-- Memory
-- Capability（Skill / MCP）
-- Member
-- Audit
+[可缩放 SVG](media/shared-conversation-flow.svg)。浏览器代表每个独立登录成员。纵向表示调用顺序，不表示耗时比例；正文片段的提交与刷新会重复发生。
 
-### 4.2 API Server
+1. `POST /api/conversation/send` 校验 Session、Workspace 成员、角色与 Topic 归属。Owner、Admin、Member 可发送，Viewer 只读。
+2. 保存用户原文、作者、空助手消息和 `queued` 请求，提交成功后触发执行。接口返回“已入队”，不保证模型已开始。
+3. 同一 Topic 最多一个活动请求。轮到请求时再次检查作者权限，然后组装成功历史、Agent 配置和已发布记忆，提交 `running` 状态。
+4. Adapter 启动一次宿主机 CLI。正文与日志经解析后更新 Message、Run 和 Event；每轮独立执行，不使用 CLI 原生会话恢复。
+5. 持久化成功后向所属 Workspace 广播 `state-updated`。SSE 不携带业务正文，浏览器再请求 `GET /api/state?workspaceId=…` 获取授权状态。
+6. CLI 完成后提交终态，再检查下一条请求。退出码为 0 且存在非空助手正文，才记为成功。
 
-负责：
-
-- 认证与授权
-- Workspace 隔离：按服务端 Membership 名册过滤返回数据，前端传入的 Workspace ID 不作为身份证明
-- Topic 创建与任务现场；完成/归档未实现
-- Agent Profile 管理
-- Skill/MCP 注册与绑定
-- Event Stream 写入
-- Handoff 状态机
-- Memory 读写
-
-### 4.3 Local Bridge
-
-[计划中，未实现] 独立设备代理。当前 API 内 runtime-shell 直接执行，Artifact 仅为输出文本摘要。
-
-运行在用户本机或团队服务器上的代理进程，负责：
-
-- 接入 Codex / OpenCode / Claude Code / CodeBuddy
-- 执行 Agent Runtime
-- 上报执行事件
-- 上传 Artifact
-- 维护本地文件映射
-
-### 4.4 Runtime Adapter
-
-统一 Runtime 接入接口：
-
-```ts
-interface RuntimeAdapter {
-  name: RuntimeName;
-  start(input: RuntimeStartInput): Promise<RuntimeHandle>;
-}
-interface RuntimeHandle {
-  runId: string;
-  stream(): AsyncGenerator<RuntimeEvent, void, void>;
-  stop(): Promise<void>;
-}
-```
-
-已实现四个 Adapter；真实 Codex/OpenCode 曾通过，Claude 本机认证失败，CodeBuddy 尚无真实模型验收。该接口摘要以 `packages/core/src/types.ts` 为准。
-
-调用方式：
-
-```bash
-codex exec --json --ephemeral --skip-git-repo-check <prompt>
-opencode run --format json <prompt>
-claude -p --verbose --output-format stream-json --no-session-persistence <prompt>
-codebuddy -p --output-format stream-json --no-session-persistence <prompt>
-```
-
-### 4.5 Plugin Registry
-
-[计划中，未实现] 插件安装、版本和执行器。当前 Skill/MCP 可用；历史 Plugin 保留兼容，新注册/绑定不支持，运行不注入。
-
-统一管理：
-
-- Plugin
-- Skill
-- MCP
-- Runtime Connector
-
-并包含：
-
-- 注册
-- 安装
-- 绑定
-- 权限
-- 版本
-
-当前实现为一个统一的 `Capability` 模型，包含：
-
-| 类型 | 说明 |
+| 项目 | 当前规则 |
 | --- | --- |
-| Plugin | 历史兼容记录，不再注册/新绑定，不执行 |
-| Skill | 技能能力 |
-| MCP | MCP 连接器 |
+| 请求身份 | 作者由服务端 Session 决定；保留独立 Message 作者 |
+| 重复提交 | `userId + clientId` 幂等；同标识对应不同 Topic、Runtime 或原文则冲突 |
+| 待执行容量 | 每 Topic 最多 30 条 queued 请求 |
+| 共享历史 | 仅当前请求之前、同 Topic 的成功轮次；最多 20 轮、24,000 字符预算 |
+| 排队消息 | 不提前进入正在运行请求的输入 |
+| 撤回 | 成员只能撤回自己的待执行请求 |
+| 停止 | 作者或 Owner/Admin 停止当前请求，同时暂停队列 |
+| 继续 | 有发送权限的成员调用 resume 后继续暂停队列 |
+| 重启 | 运行请求记为失败；有运行或待执行请求的 Topic 暂停，不静默重放 |
 
-Agent Profile 可以从当前 Workspace 的能力里选择并绑定 Skill / MCP。Member/Viewer 的状态响应隐藏 MCP command/args；已发现和启用工具仍可用于发起请求。
+这是应用内队列，不是外部队列的可靠投递承诺。不同 Topic 可以各自执行，但没有验证持续并发容量，也没有多实例协调。
 
-Capability 已有结构化配置：
+## 3. 团队记忆审核与复用
 
-- Skill：`config.instructions`，运行时随能力清单注入
-- MCP：`config.mcp`，包含 stdio 启动命令、参数、已发现工具和启用工具
+![成员提交记忆，管理员审核，再按策略选入后续请求](media/team-memory-flow.png)
 
-当前版本的执行链路是：
+[可缩放 SVG](media/team-memory-flow.svg)。记忆保存、发布和模型复用是三个不同步骤。
 
-```text
-Topic → Agent Profile → Capability 绑定 → Runtime Prompt / Model → CLI Runtime
-```
+成员在 `POST /api/memory` 提交标题、内容、标签、来源 Topic 和范围。Owner/Admin 通过 `POST /api/memory/review` 批准或拒绝。只有 `published` 记忆可被构建器选中，草稿和拒绝记录不会注入。
 
-`POST /api/run/start` 会把 Agent Prompt、模型、Skill / MCP 清单和用户任务指令组装为 Runtime 输入；绑定能力时，事件流写入 `capability_activated`。Plugin 旧记录不注入。
+选择发生在请求开始时：先限定 Agent 的 Workspace，再应用 `memoryPolicy`，按创建时间与 ID 排序，最多选 20 条。这是规则筛选，不是语义检索。
 
-MCP 工具发现链路：
-
-```text
-Owner / Admin → MCP Capability → stdio MCP Server → initialize + tools/list → Capability tools → Runtime Prompt
-```
-
-已完成 stdio 发现、人工请求/审批/执行 tools/call 及回写；模型自动函数调用、HTTP transport、连接池未实现。
-
-### 4.6 当前认证与权限实现
-
-- 密码：`scrypt` 加盐哈希，不存明文
-- Session：随机 32 字节 Token，服务端只存 SHA-256 哈希；Cookie 为 `HttpOnly + SameSite=Lax`，7 天过期
-- 多 Workspace：`GET /api/auth/me` 和 `GET /api/workspaces` 返回当前用户所属 Workspace；`POST /api/workspace` 创建 Workspace，创建者自动成为 Owner；`POST /api/workspace/member` 可把已注册用户加入当前 Workspace；`POST /api/workspace/member/role` 变更角色；`POST /api/workspace/member/remove` 移除成员；`POST /api/workspace/invite` 生成一次性邀请。Owner 可管理 Owner / Admin / Member / Viewer，Admin 只能管理非 Owner 成员，且不能操作最后一个 Owner 的降级或移除。邀请默认 7 天有效，注册时一次性消耗。
-- Workspace 角色：Owner / Admin / Member / Viewer；Owner、Admin、Member 可以创建 Topic、启动 Run、参与 Handoff，Viewer 只读
-- Topic 运行态：同一时刻只有一个 Operator；Observer 可以看过程，接受 Handoff 后成为新的 Operator
-- 资源校验：Topic、Run、Handoff、Memory 都必须属于当前用户所在的 Workspace；Handoff 目标必须是同 Workspace 的可操作成员
-
-### 4.7 当前实时事件流实现
-
-- `GET /api/events` 返回 `text/event-stream`
-- 客户端使用 `EventSource` 订阅
-- 服务端状态保存后广播 `state-updated`
-- 前端收到 `state-updated` 后重新请求 `/api/state`
-- `/api/state` 根据 `workspaceId` 做范围选择，但身份仍由 Session 和服务端 Membership 名册决定；请求一个不属于当前用户的 Workspace 会返回 `403`
-- SSE 本身不携带业务数据，仍由 `/api/state` 做 Workspace 过滤和字段脱敏
-
-## 5. 数据与实时链路
-
-```mermaid
-sequenceDiagram
-    participant U as User A
-    participant W as Web Console
-    participant S as API Server
-    participant B as Runtime Adapter
-    participant R as CLI Agent
-    participant V as User B
-
-    U->>W: Create Topic
-    W->>S: createTopic()
-    S-->>W: Topic created
-    U->>W: Start Run
-    W->>S: dispatchRun()
-    S->>B: schedule()
-    B->>R: execute()
-    R-->>B: stdout / stderr
-    B-->>S: AgentEvent
-    S-->>W: Event Stream
-    W-->>V: Realtime update
-    U->>W: Handoff to B
-    V->>S: Accept Handoff
-    S-->>V: B becomes Operator
-    V->>W: Continue Run
-    S->>B: schedule()
-    B->>R: execute()
-```
-
-## 6. 权限模型
-
-### Workspace 角色
-
-| 角色 | 权限 |
+| Agent 记忆策略 | 当前选取行为 |
 | --- | --- |
-| Owner | 管理 Workspace、转让所有权、兜底处理 |
-| Admin | 管理非Owner成员、邀请、Agent / Project / Memory / Skill / MCP |
-| Member | 创建 Topic、启动 Agent、参与接力 |
-| Viewer | 查看 Topic 和结果，不能执行 |
+| `workspace` | 仅本 Workspace 的 workspace 范围记忆 |
+| `project` | 本 Workspace 的 workspace 范围记忆，以及当前 Project 的 project 范围记忆 |
+| `topic` | 进一步限定来源 Topic；project 范围还需匹配 Project |
 
-### Topic 运行态角色
+范围限定模型复用，不是同 Workspace 成员之间的保密边界。记忆与配置、成功历史、能力清单、当前问题在构建器中合并为 prompt，再交给 CLI；CLI 不直接读取整个记忆库。
 
-| 角色 | 含义 |
+检验复用需另建没有历史的 Topic，提问不附记忆中的测试代号，再核对真实模型回复。仅看到记忆列表同步，不能证明模型使用了记忆。目前没有自动发布、语义检索、编辑、删除、撤销发布或版本历史。
+
+## 4. 数据与持久化
+
+| 对象 | 作用 |
 | --- | --- |
-| Operator | 当前唯一可操作者 |
-| Observer | 可实时观察，不可发指令 |
+| User / Session / Membership | 登录身份、会话与 Workspace 角色 |
+| Workspace / Project / Topic | 团队、项目归类与共享对话 |
+| AgentProfile / Capability | 提示词、模型、记忆策略与 Skill/MCP 绑定 |
+| Message / ConversationRequest | 原文、作者、助手正文、排队与执行状态 |
+| Run / Event / Artifact | 执行身份、状态、过程日志与输出摘要 |
+| MemoryItem / Audit | 审核后的团队经验与管理记录 |
 
-**Workspace 角色是长期权限，Topic 角色是运行时权限，两者不混用。**
+`StateStore` 串行处理状态事务；先写权限为 `0600` 的临时文件，再替换 `state.json`，成功后更新内存状态并发布通知。启动有数据文件锁，避免两个实例同时写同一份状态。
 
-Observer 是非 Operator 的观察视角，同团队都可读取 Topic，显式名单仅展示；没有 Replay/回放。Handoff 由目标接受，不是独立审批人授权。
+默认数据在 `.data/state.json`，可通过配置修改。整份 JSON 不是数据库；原子替换也不等于经过断电测试的持久性保证。备份与恢复见 [DEPLOYMENT.md](DEPLOYMENT.md)。
 
-## 7. 多租户设计
+## 5. 能力、兼容与安全
 
-一个 Workspace 就是一个客户租户。
+Skill 指令和绑定 MCP 的工具清单会进入输入。MCP 支持 stdio 工具发现、人工请求、管理员审批、执行 `tools/call` 和结果回写；模型自动函数调用、HTTP transport、连接池未实现。
 
-核心规则：
+历史 Run/Handoff 接口保留兼容。当前聊天发送不要求获得 Operator 或接受 Handoff；旧交接状态不是现在多人聊天的权限模型。Plugin 历史记录保留，但新注册、绑定和执行不支持。Local Bridge 与 Plugin Registry 未实现。
 
-1. 业务数据直接挂 `workspaceId` 或通过 Project/Topic/Run 关系追溯归属
-2. 所有请求必须先查服务端名册
-3. 前端传来的 `workspaceId` 只是范围声明，不作为身份证明
-4. 跨 Workspace 查询必须被拒绝
-5. 审计日志与数据属于同一个 Workspace
+密码使用加盐 scrypt，Session Token 在服务端保存哈希；Cookie 使用 HttpOnly 和 SameSite=Lax。Workspace 身份由服务端成员名册验证，前端 ID 仅用于选择资源。尚无邮箱验证、密码找回或生产级公网托管验收。
 
-## 8. 推荐代码结构
+成员共用宿主机 CLI 凭据与文件权限，提示词约束不能替代沙箱。仅适合可信团队、受控机器和私有网络；完整边界见 [SECURITY.md](SECURITY.md)。
 
-[目标结构，未全部实现] database/realtime/auth/bridge 包及 plugins/skills/mcp 目录不存在；实际使用 core、runtime-shell、apps/server/src 与 adapters/*。
+## 6. AgentScope 与图的依据
 
-```text
-Agent-Relay/
-├── apps/
-│   ├── web/
-│   └── server/
-├── packages/
-│   ├── core/
-│   ├── database/
-│   ├── realtime/
-│   ├── auth/
-│   └── bridge/
-├── adapters/
-│   ├── codex/
-│   ├── opencode/
-│   ├── claude-code/
-│   └── codebuddy/
-├── plugins/
-├── skills/
-├── mcp/
-├── docs/
-└── docker-compose.yml
-```
+建议保留协作层，在 Runtime Adapter 后试验独立 AgentScope worker，而不是将整个应用重写。worker **尚未实施**，收益、成本、消息映射与验收条件见 [AGENTSCOPE_EVALUATION.md](AGENTSCOPE_EVALUATION.md)。
 
-## 9. 技术选型
-
-| 领域 | 选型 |
-| --- | --- |
-| 前端 | React + Vite + TypeScript |
-| UI | 手写 CSS + React 组件 |
-| 后端 | Node.js 内置 HTTP（后续按需演进为 Hono） |
-| 持久化 | JSON 文件（后续按需演进为 SQLite / PostgreSQL） |
-| ORM / 数据库 / 队列 | 未使用；Drizzle/PostgreSQL/Redis 为规划 |
-| 实时 | 进程内事件总线 + SSE |
-| 本地运行时 | API 内直接执行 CLI，无独立 Bridge daemon |
-| 部署 | 原生静态Web/API通过，Docker Compose配置提供但运行待验收 |
-| 许可证 | MIT |
-
+三张图依据公开源码提交 `577e67ecde601a557fa5e2ee1bd3e3fc3aa3b519` 绘制，后续代码变化需同步更新。PNG/SVG 是发布素材，不是新增运行验收证据；已有实测边界见 [EVIDENCE.md](EVIDENCE.md)。

@@ -2,7 +2,7 @@
 
 ## 两类配置不要混淆
 
-根目录的`.env.example`和`.env.sample`内容相同，任选一个复制为`.env`。标准拼写是`sample`，不创建`.env.samlpe`。
+根目录只保留 `.env.example` 作为配置模板，复制为 `.env` 后修改。已有 `.env` 时保留当前配置，不要覆盖。
 
 ```bash
 cp .env.example .env

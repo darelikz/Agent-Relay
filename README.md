@@ -42,7 +42,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-`.env.sample` is an identical alias. `pnpm dev/start` load root`.env`, with shell values taking precedence. App ports/origins/data paths belong here; model API keys and provider URLs belong to your chosen CLI, not an unimplemented unified API client. See [configuration](docs/CONFIGURATION.md).
+`.env.example` is the single configuration template. Keep an existing `.env` rather than overwriting it. `pnpm dev/start` load root `.env`, with shell values taking precedence. App ports/origins/data paths belong here; model API keys and provider URLs belong to your chosen CLI, not an unimplemented unified API client. See [configuration](docs/CONFIGURATION.md).
 
 Open http://localhost:5173, register your own account, create a Workspace, then create an Agent and Project to start a Topic. There are no default accounts or preloaded tasks. See [Quick Start](docs/QUICKSTART.md) for the complete account-first workflow. Real Runs require one installed and authenticated CLI on the API host: Codex, OpenCode, Claude Code or CodeBuddy. Set the Agent model to `default` to use the CLI default.
 
@@ -73,6 +73,32 @@ docker compose up --build agent-relay
 | Plugin execution, replay, sandbox, multi-instance storage | Not implemented; new Plugin registration/binding disabled, old records preserved |
 
 These are local verification results, not a production-readiness claim. Isolated core acceptance suites preserve reports and screenshots. See [EVIDENCE.md](docs/EVIDENCE.md) for dates, commands, environments and missing evidence.
+
+## Architecture
+
+Members sign in independently and share one Topic. The API authorizes each message, queues requests per Topic and builds bounded history plus reviewed team memory before starting a host CLI. State is persisted before clients are notified.
+
+![Implemented architecture: authorized shared chat, per-Topic queue, context, host CLI and persisted state refresh](docs/media/architecture.png)
+
+[Current architecture and sequence diagrams](docs/ARCHITECTURE.md) · [AgentScope integration assessment (Chinese; not implemented)](docs/AGENTSCOPE_EVALUATION.md)
+
+### Shared Conversation Sequence
+
+Each Topic runs one request at a time. The SSE stream carries change notifications; each browser then fetches authorized state. Each model turn is a separate CLI execution, with successful history supplied by the application.
+
+![Shared conversation: submit, persist, execute and refresh authorized state](docs/media/shared-conversation-flow.png)
+
+[View sequence SVG](docs/media/shared-conversation-flow.svg)
+
+### Team Memory Review And Reuse
+
+Members submit drafts; Owner/Admin approve or reject them. Only published memories matching the configured policy are selected for later requests. This is rule-based selection, not semantic retrieval.
+
+![Team memory: draft, human review, policy selection and runtime input](docs/media/team-memory-flow.png)
+
+[View memory workflow SVG](docs/media/team-memory-flow.svg)
+
+The diagrams describe implemented behavior, not additional runtime acceptance. They do not imply a sandbox, an external database, multi-instance coordination or an implemented AgentScope worker.
 
 ## Develop
 

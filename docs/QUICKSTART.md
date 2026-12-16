@@ -1,6 +1,6 @@
 # Agent Relay 快速使用：从创建账号开始
 
-更新：2026-12-15。实验性单机应用，仅用于可信团队。没有默认账号、免登录入口或模拟执行模式。完整工具审批与记忆步骤见 [真实协作手册](DEMO.md)。
+更新：2026-12-16。实验性单机应用，仅用于可信团队。没有默认账号、免登录入口或模拟执行模式。完整工具审批与记忆步骤见 [真实协作手册](DEMO.md)，请求与记忆链路见 [架构图](ARCHITECTURE.md)。
 
 ## 1. 打开项目
 
@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-也可使用`.env.sample`。启动脚本会读取根目录`.env`，终端变量优先；模型Key/URL不是通用应用参数，按CLI配置。完整说明见 [CONFIGURATION](CONFIGURATION.md)。已有`.env`时不要覆盖。
+`.env.example` 是唯一配置模板。启动脚本会读取根目录 `.env`，终端变量优先；模型 Key/URL 不是通用应用参数，按 CLI 配置。完整说明见 [CONFIGURATION](CONFIGURATION.md)。已有 `.env` 时不要覆盖。
 
 需要 Node.js >=22.15.1、pnpm 10.29.3。打开 [http://localhost:5173](http://localhost:5173)，API 为 `http://127.0.0.1:3011`。原 `pnpm demo` 已移除，5174 不再提供模拟体验。
 

@@ -1,12 +1,26 @@
 # Agent Relay 开发记录：多人共享 AI 对话与团队记忆
 
-![Agent Relay：多人共享 AI 对话与团队记忆，封面采用双账号实测画面](../media/agent-relay-cover.png)
+![Agent Relay 项目标志](../media/agent-relay-logo.png)
 
 Agent Relay 第一版把协作做成了任务交接：一个人操作，另一个人接手，页面上还有交接状态。做出来以后，我看了一遍，发现和自己之前用过的 LobeHub 共建方式差得很远。
 
 我要的用法很具体。团队成员分别登录，进入同一个对话框，能看到其他成员的问题和 AI 的回复，也能接着补充材料、提问。第一版却让人先处理操作权和交接。流程能走通，日常聊天还是别扭。
 
-后来就围绕这个问题返工。共享消息、排队执行、团队记忆和页面布局都跟着改了。这篇记录当前做法，以及实际验收时遇到的限制。项目目前是实验性单机应用，源码已整理，仓库地址等正式发布后再补。
+后来就围绕这个问题返工。共享消息、排队执行、团队记忆和页面布局都跟着改了。这篇记录当前做法，以及实际验收时遇到的限制。项目目前是实验性单机应用。
+
+项目源码：[darelikz/Agent-Relay](https://github.com/darelikz/Agent-Relay)。
+
+## 当前代码的架构
+
+现在的实现分在浏览器、API 和 Runtime 三处。浏览器负责工作台，API 处理账号、成员权限、消息队列和记忆审核；Runtime Adapter 在服务所在机器启动真实 CLI。还没有独立 Bridge 服务，也没有接外部数据库。
+
+![架构图：消息经过授权和 Topic 队列，组装上下文后启动 CLI，结果持久化再通知成员刷新](../media/architecture.png)
+
+实时同步走通知加读取。SSE 发状态变更通知，浏览器收到后再读取经过 Workspace 授权的状态。状态先保存为 JSON 文件，成功后才发通知。当前是单进程存储，没有多实例协调。
+
+另一个条件是每个 Topic 最多一个活动请求。几位成员可以同时提交问题，应用按顺序处理，保留每条消息的作者。多人聊天不等于多个 AI Agent 同时推理。
+
+更完整的模块职责、接口与限制见仓库的[架构文档](https://github.com/darelikz/Agent-Relay/blob/main/docs/ARCHITECTURE.md)。下面的时序图和记忆流程图也依据当前代码绘制，图本身不算新增运行验收。
 
 ## 1. 团队成员在同一个 Topic 里协作
 
@@ -33,7 +47,7 @@ Agent Relay 按 Workspace 组织团队。成员各有自己的账号，在同一
 3. A 提交项目材料，B 的窗口同步显示原文和助手回复。
 4. B 接着提出拆分计划的要求。双方看到 B 的消息和新回复，回复中保留了 A 提供的项目代号。
 
-图 1 和图 2 来自两次验收，时间和测试代号不同。静态图片展示的是其中几个状态，连续发送、排队和回复过程另有本地验收记录。公开素材里的姓名、邮箱和代号都是测试资料，不是默认账号。
+图 1 和图 2 来自两次验收，时间和测试代号不同。静态图片展示的是其中几个状态。完整过程可看[协作工作录像](https://github.com/user-attachments/assets/cc674691-e31b-4132-ac67-5dab152d8105)，链接打开后播放，不要求在 CSDN 上传视频。公开素材里的姓名、邮箱和代号都是测试资料，不是默认账号。
 
 ## 2. 下一轮究竟带了哪些上下文
 
@@ -54,15 +68,19 @@ Agent Relay 按 Workspace 组织团队。成员各有自己的账号，在同一
 
 每一轮仍然会启动一次独立 CLI 执行。连续对话由应用补入历史实现，没有迁移某个 CLI 的原生会话，也没有依赖它的 resume 状态。这样能检查每一轮实际给了什么内容，但也要承担历史组装和截断的工作。
 
+![时序图：成员提交消息，API 保存请求，轮到后启动 CLI，正文保存后通知在线成员刷新](../media/shared-conversation-flow.png)
+
+消息先提交，轮到时才构建输入。这样 B 的问题可以读到 A 刚刚完成的回复，而不会提前拿到排在后面的消息。历史最多保留 20 个成功轮次，预算为 24000 字符；取消、失败的轮次不会被当作成功历史带进去。
+
+请求开始前还会重新检查发送者权限。如果成员在排队期间被移出团队，不能凭之前已经入队就继续启动 CLI。CLI 返回退出码 0 也不够，应用还要检查有没有非空助手正文。
+
 ## 3. 团队记忆要换一个新 Topic 验证
 
 同一个 Topic 里的连续提问跑通以后，我又加了团队记忆。聊天里确认的约定，下一次开新话题时还得能用上。
 
 目前保留人工审核。成员新建记忆，填写标题、内容、标签和范围，提交后由 Owner 或 Admin 发布、拒绝。也可以从助手回复点“整理为记忆”，先编辑内容再提交。普通 Member 不能发布，Viewer 只能查看。
 
-```text
-成员提交草稿 → Owner / Admin 审核 → 发布或拒绝
-```
+![记忆流程图：成员提交草稿，管理员批准或拒绝，已发布内容按策略选入后续请求](../media/team-memory-flow.png)
 
 ![图 3：成员提交记忆后，Owner 审核发布，双方记忆库显示同一条已发布记录](../media/shared-memory.png)
 
@@ -81,6 +99,8 @@ Agent Relay 按 Workspace 组织团队。成员各有自己的账号，在同一
 
 图 3 和图 4 来自两次验收，测试代号不同。两张图展示的是发布状态，新 Topic 的复用结果依据前述真实 OpenCode 验收记录。现在还没有语义检索、记忆编辑、撤销发布、删除或版本历史，离完整知识库还有不少工作。
 
+[团队记忆录像](https://github.com/user-attachments/assets/d46a7596-eb20-4fa4-a20d-1afc46056053)单独记录提交、审核和新 Topic 的复用过程。它与前面的协作工作录像是两支素材，不应拼成同一次操作来描述。
+
 ## 4. 聊天页不该让人一直往下翻
 
 早期页面把 Agent 配置、项目、能力、工具调用和管理记录堆在一起。要发条消息，得先往下翻到输入框。看过后，我又提了一个很直接的问题：为什么页面这么长，不能拆成多页？
@@ -96,12 +116,12 @@ Agent Relay 按 Workspace 组织团队。成员各有自己的账号，在同一
 需要 Node.js 22.15.1 或更高版本，以及 pnpm 10.29.3。在项目根目录执行：
 
 ```bash
-cp .env.sample .env
+cp .env.example .env
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-`.env.sample` 和 `.env.example` 内容相同，任选其一。如果已有 `.env`，保留现有配置，不要覆盖。启动脚本读取根目录的 `.env`，同名终端环境变量优先。
+`.env.example` 是唯一配置模板。如果已有 `.env`，保留现有配置，不要覆盖。启动脚本读取根目录的 `.env`，同名终端环境变量优先。
 
 打开 `http://localhost:5173`，点击“注册”，填写姓名、邮箱和自己设置的密码。首次自建团队时邀请码留空。没有预置管理员账号，也没有通用登录密码；目前没有邮箱验证和密码找回，测试时也要记住自己设置的密码。
 
@@ -130,7 +150,7 @@ opencode run "Reply with READY only. Do not use tools or modify files."
 
 遇到 `state_file_locked`，先找是否已经有实例使用这份数据。继续用现有服务，或在原终端按 Ctrl+C 停掉再启动，不要删除仍在使用的锁文件。
 
-更细的操作和参数见项目中的[快速使用文档](../QUICKSTART.md)和[配置说明](../CONFIGURATION.md)。发布到 CSDN 时，把这两个相对链接换成实际仓库里的文档地址。
+更细的操作和参数见仓库中的[快速使用文档](https://github.com/darelikz/Agent-Relay/blob/main/docs/QUICKSTART.md)和[配置说明](https://github.com/darelikz/Agent-Relay/blob/main/docs/CONFIGURATION.md)。
 
 ## 6. 当前能确认的事，以及还不能承诺的事
 
@@ -148,6 +168,16 @@ Vite 已升级到修复版，最近一次官方依赖审计没有已知漏洞命
 
 接下来需要补的验收仍是 Docker 持久化、并发恢复和新机器安装。当前的注册、双账号对话与记忆复用步骤，已经放进快速使用文档，方便在另一台机器上重新跑一遍。
 
+## 7. 要不要换成 AgentScope
+
+目前没有用 AgentScope 重写。看过它的[核心概念](https://doc.agentscope.io/tutorial/quickstart_key_concept.html)和[并发 Agent 示例](https://doc.agentscope.io/tutorial/workflow_concurrent_agents.html)后，值得试的部分是多身份消息 formatter、多 Agent 分工、工具循环和 tracing。账号、成员权限、Topic 队列、页面同步和人工记忆审核，仍然要由应用处理。
+
+Agent Relay 现在把带作者的成功历史组装成文本交给 CLI。AgentScope 的多身份 formatter 可以作为另一种模型输入方式，但是否更准确地理解几位成员的发言，需要在同一模型、同一材料下比较。换框架不会自动补上多人浏览器协作。
+
+如果以后要做“一个 Agent 查材料，另一个 Agent 复核”，可以保留现在的协作层，在 Adapter 后增加 AgentScope worker。本文核对的是 Python API，接入会增加 Python 环境、进程管理、事件转换、停止和部署检查。目前这条路径只是方案，没有实现，也没有收益实测。
+
+具体取舍和试验门槛放在[AgentScope 接入评估](https://github.com/darelikz/Agent-Relay/blob/main/docs/AGENTSCOPE_EVALUATION.md)。先补三人独立账号、跨 Workspace 隔离和并发恢复测试，再考虑扩大框架改动。
+
 ## 配置参考
 
 - [Dify 的环境变量示例](https://github.com/langgenius/dify/blob/main/docker/.env.example)
@@ -155,4 +185,4 @@ Vite 已升级到修复版，最近一次官方依赖审计没有已知漏洞命
 - [OpenCode 配置文档](https://opencode.ai/docs/config/)
 - [OpenCode 供应商配置](https://opencode.ai/docs/providers/)
 
-<!-- 发布备忘：本稿为纯图文版，不需要上传视频。仓库地址尚未提供，不写虚构 URL。图片位置与上传替换步骤见 agent-relay-csdn-assets.md。相对图片地址和项目文档链接，需要在 CSDN 编辑器上传图片或换成正式地址后再发布。 -->
+<!-- 发布备忘：封面使用项目 logo；正文含三张架构/流程图和四张实测图，录像使用外链。相对图片地址需上传到 CSDN 后替换。不要覆盖编辑器已有图片地址。 -->
