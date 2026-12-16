@@ -10,7 +10,7 @@
     "@agent-relay/core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.8.4",
+    "@types/node": "^26.6.12",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   },
