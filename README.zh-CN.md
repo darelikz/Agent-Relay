@@ -12,13 +12,17 @@
 
 **协作工作，约72秒：** 两个账号共享消息、直接发送、顺序执行和连续上下文。
 
-[![点击观看协作工作视频](docs/media/collaboration-preview.png)](docs/media/collaboration.zh-CN.mp4)
+https://github.com/user-attachments/assets/cc674691-e31b-4132-ac67-5dab152d8105
+
+[下载协作工作 MP4](docs/media/collaboration.zh-CN.mp4)
 
 **团队记忆，约99秒：** 成员提案、管理员审核，以及全新对话中的真实模型复用。
 
-[![点击观看团队记忆视频](docs/media/team-memory-preview.png)](docs/media/team-memory.zh-CN.mp4)
+https://github.com/user-attachments/assets/d46a7596-eb20-4fa4-a20d-1afc46056053
 
-两支视频分别录制/剪辑，中文解说和字幕在独立底栏。操作重录时放慢，成片半速，每章至少18秒，不再快速闪页。点击封面打开或下载MP4；GitHub README不可靠地支持任意内嵌视频播放器。[素材说明](docs/media/README.md) · [已发布的 CSDN 博客](https://blog.csdn.net/dare_kz/article/details/172501320) · [博客 Markdown 源稿](docs/blog/agent-relay-csdn.md)
+[下载团队记忆 MP4](docs/media/team-memory.zh-CN.mp4)
+
+两支视频分别录制/剪辑，中文解说和字幕在独立底栏。操作重录时放慢，成片半速，每章至少18秒，不再快速闪页。上方使用 GitHub 附件地址供主页内嵌播放，同时保留仓库 MP4 下载链接。[素材说明](docs/media/README.md) · [已发布的 CSDN 博客](https://blog.csdn.net/dare_kz/article/details/172501320) · [博客 Markdown 源稿](docs/blog/agent-relay-csdn.md)
 
 > 普通模式会在服务宿主机执行 Agent CLI 和审批通过的 stdio MCP，没有沙箱。只向可信团队开放，不要暴露到不可信网络。
 

@@ -12,13 +12,17 @@ A shared Agent conversation for teams: teammates see the same messages and strea
 
 **Collaborative work, about72 seconds:** independent accounts, shared messages, FIFO and continuous context.
 
-[![Play collaborative work video](docs/media/collaboration-preview.png)](docs/media/collaboration.zh-CN.mp4)
+https://github.com/user-attachments/assets/cc674691-e31b-4132-ac67-5dab152d8105
+
+[Download collaborative work MP4](docs/media/collaboration.zh-CN.mp4)
 
 **Team memory, about99 seconds:** Member draft, admin review and real-model recall in a fresh Topic.
 
-[![Play team memory video](docs/media/team-memory-preview.png)](docs/media/team-memory.zh-CN.mp4)
+https://github.com/user-attachments/assets/d46a7596-eb20-4fa4-a20d-1afc46056053
 
-Both videos have Chinese captions/narration, slower actions and independent two-browser views. Click a preview to open/download the MP4; a GitHub README does not reliably support arbitrary inline HTML video players. [Media provenance](docs/media/README.md) · [Published blog (Chinese)](https://blog.csdn.net/dare_kz/article/details/172501320) · [Article source](docs/blog/agent-relay-csdn.md)
+[Download team memory MP4](docs/media/team-memory.zh-CN.mp4)
+
+Both videos have Chinese captions/narration, slower actions and independent two-browser views. The GitHub attachment URLs above are provided for inline playback; repository MP4 links remain available for download. [Media provenance](docs/media/README.md) · [Published blog (Chinese)](https://blog.csdn.net/dare_kz/article/details/172501320) · [Article source](docs/blog/agent-relay-csdn.md)
 
 > **Host execution boundary:** Normal mode executes agent CLIs and approved stdio MCP servers on the server host. There is no sandbox. Use trusted teams on a private network; do not expose this instance to untrusted users.
 
