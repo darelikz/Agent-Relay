@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { includeSourcePath } from './source-package.mjs';
 import { checkSource, copyPublicSource, listSourceFiles } from './source-package.mjs';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -51,7 +51,7 @@ test('public source keeps implementation, fixtures, one lockfile, docs, license 
     'docs/ARCHITECTURE.md', 'docs/AGENTSCOPE_EVALUATION.md',
     'docs/media/architecture.png', 'docs/media/architecture.svg',
     'docs/media/shared-conversation-flow.png', 'docs/media/shared-conversation-flow.svg',
-    'docs/media/team-memory-flow.png', 'docs/media/team-memory-flow.svg']) {
+    'docs/media/team-memory-flow.png', 'docs/media/team-memory-flow.svg', 'docs/README.md']) {
     assert.equal(includeSourcePath(file), true, file);
   }
 });
@@ -60,5 +60,30 @@ test('public source includes only example as an environment template', () => {
   assert.equal(includeSourcePath('.env.example'), true);
   for (const file of ['.env', '.env.sample', '.env.samlpe', '.env.local', '.env.production']) {
     assert.equal(includeSourcePath(file), false, file);
+  }
+});
+
+test('public source excludes redundant blog copies but keeps architecture assets', () => {
+  for (const file of ['docs/blog', 'docs/blog/agent-relay-csdn.md', 'docs/blog/preview.html']) {
+    assert.equal(includeSourcePath(file), false, file);
+  }
+  assert.equal(includeSourcePath('docs/media/architecture.png'), true);
+  assert.equal(includeSourcePath('docs/media/shared-conversation-flow.png'), true);
+  assert.equal(includeSourcePath('docs/media/team-memory-flow.png'), true);
+});
+
+test('readmes and docs retain all three diagrams and the published blog without local blog copies', async () => {
+  const root = new URL('../', import.meta.url);
+  assert.ok(!(await readdir(new URL('docs/', root))).includes('blog'));
+  for (const file of ['README.md', 'README.zh-CN.md', 'docs/README.md', 'docs/ARCHITECTURE.md']) {
+    const content = await readFile(new URL(file, root), 'utf8');
+    for (const image of ['architecture.png', 'shared-conversation-flow.png', 'team-memory-flow.png']) {
+      assert.ok(content.includes(`media/${image}`), `${file} must embed ${image}`);
+      assert.ok((await readFile(new URL(`docs/media/${image}`, root))).length > 0);
+    }
+    assert.ok(!/\]\([^)]*blog\//.test(content), `${file} must not link to removed blog copies`);
+    if (file !== 'docs/ARCHITECTURE.md') {
+      assert.ok(content.includes('https://blog.csdn.net/dare_kz/article/details/172501320'));
+    }
   }
 });

@@ -17,6 +17,7 @@ docs/code-map
 tasks
 docs/antigravity
 docs/assets
+docs/blog
 *.pem
 *.key
 *.p12

@@ -1,6 +1,6 @@
 # Contributing
 
-Agent Relay is an early single-host project. The UI is currently Chinese. No public remote or published release is configured in this checkout; issue templates become usable when the maintainer chooses a repository.
+Agent Relay is an experimental single-host project. The UI is currently Chinese. Source and issue templates are available at [darelikz/Agent-Relay](https://github.com/darelikz/Agent-Relay); source publication is not a supported release. Start with the [documentation index](docs/README.md).
 
 ## Development
 

@@ -23,7 +23,7 @@ Publishing source is separate from creating a supported release. The existing re
 - A newcomer installation/usability check and a private vulnerability reporting channel.
 - A final independent code review. Local self-review is not a substitute.
 
-Local dependency audit, source selection and clean installation are tracked in [publication checklist](PUBLICATION.md). There is no remote, tag or release configured in this checkout.
+Local dependency audit, source selection and clean installation are tracked in [publication checklist](PUBLICATION.md). Source is published at [darelikz/Agent-Relay](https://github.com/darelikz/Agent-Relay); that does not establish a supported release or remote verification evidence.
 
 ## Next Development
 

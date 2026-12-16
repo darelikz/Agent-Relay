@@ -1,6 +1,6 @@
 # Public Source And Alpha Release
 
-Updated2026-12-15. The local source package can be prepared separately from publishing a GitHub repository or creating a release. No remote, Git repository, tag or release is configured yet.
+Updated 2026-12-16. Source is published at [darelikz/Agent-Relay](https://github.com/darelikz/Agent-Relay). Preparing source, pushing commits and creating a supported release are separate operations; no release or production-readiness claim is made here.
 
 ## Source Preparation
 
@@ -15,6 +15,7 @@ The second command creates `.release/<timestamp>/Agent-Relay/`, a source tarball
 - Internal task/recovery/competitor documents and historical code maps.
 - Vendored historical Mermaid and old simulated screenshots; they are not relicensed as project MIT code.
 - The unmaintained npm lockfile; pnpm is the sole package manager.
+- Redundant blog drafts and layout HTML under `docs/blog`; the published CSDN article is linked from the READMEs. Architecture PNG/SVG files remain in `docs/media`.
 
 Selected media in [media](media/README.md) use synthetic local test material only. No public demo accounts or hosted service are supplied. The package is checked for common credential patterns and relative Markdown links; also manually inspect its manifest before publishing. This is not exhaustive leakage detection.
 
@@ -35,4 +36,4 @@ Keep the README labelled experimental, single-host and trusted-team-only. Do not
 
 Project source is MIT under [LICENSE](../LICENSE); install dependencies keep their own licenses. [Third-party notices](../THIRD_PARTY_NOTICES.md) explains public package exclusions and selected media. Do not publish an archive containing historical vendored code without separately preserving its applicable license notices.
 
-When a repository is chosen, enable private vulnerability reporting and update the security policy/links. Creating the repository, pushing, tagging or publishing needs an explicit maintainer request.
+Before a supported release, verify private vulnerability reporting and the security policy/links. Pushing commits, tagging or publishing a release needs an explicit maintainer request.

@@ -1,10 +1,8 @@
-# Public Walkthrough Media
+# Architecture And Walkthrough Media
 
 These assets were selected from the real two-visible-browser acceptance on 2026-12-15. All names/emails, project text and memory tokens are synthetic test material. No login password, invitation token, cookie, CLI credential or client data is included. They do not provide default accounts or a hosted demo.
 
-The additional [blog cover](agent-relay-cover.png) is an ImageGen-produced title composition referencing the real shared-chat screenshot. It is not an original acceptance frame; use the original screenshots and acceptance records for UI text or behavioral evidence. Its headline describes team collaboration; the pictured two-account test does not establish a participant limit or verify larger concurrent teams.
-
-The updated blog uses [the project logo PNG](agent-relay-logo.png) as its cover. This is a raster rendering of the existing root `logo.svg`, not an AI-generated redesign. The older title cover is retained but is not the current cover choice.
+The [project logo PNG](agent-relay-logo.png) is a raster rendering of the root `logo.svg`, also used as the published CSDN article cover. The older [title composition](agent-relay-cover.png) is retained as an optional media asset; it is ImageGen-produced, not an original acceptance frame. Use original screenshots for UI text and behavior evidence.
 
 ## Architecture Assets
 
@@ -15,6 +13,8 @@ Added on 2026-12-16 from source at commit `577e67ecde601a557fa5e2ee1bd3e3fc3aa3b
 - [Team memory review and reuse PNG](team-memory-flow.png) / [SVG](team-memory-flow.svg).
 
 These are source-based diagrams, not runtime screenshots or new acceptance evidence. Sequence height does not represent measured duration. Canonical exports omit viewer controls and local source links. See [architecture](../ARCHITECTURE.md); the optional AgentScope worker described in [the assessment](../AGENTSCOPE_EVALUATION.md) is not implemented.
+
+The diagrams appear directly in both root READMEs and the [documentation index](../README.md). They are independent of the CSDN article, which is maintained [on CSDN](https://blog.csdn.net/dare_kz/article/details/172501320); there is no repository blog copy.
 
 ## Walkthrough Evidence
 
